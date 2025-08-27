@@ -1,0 +1,538 @@
+<?xml version="1.0" encoding="utf-8"?>
+<project xmlns="http://www.plcopen.org/xml/tc6_0200">
+  <fileHeader companyName="Beckhoff Automation GmbH" productName="TwinCAT PLC Control" productVersion="3.5.20.60" creationDateTime="2025-08-27T11:29:53.295573"/>
+  <contentHeader name="PLC1" modificationDateTime="2025-08-27T11:29:53.295573">
+    <coordinateInfo>
+      <fbd>
+        <scaling x="1" y="1"/>
+      </fbd>
+      <ld>
+        <scaling x="1" y="1"/>
+      </ld>
+      <sfc>
+        <scaling x="1" y="1"/>
+      </sfc>
+    </coordinateInfo>
+    <addData>
+      <data name="http://www.3s-software.com/plcopenxml/projectinformation" handleUnknown="implementation">
+        <ProjectInformation/>
+      </data>
+    </addData>
+  </contentHeader>
+  <types>
+    <dataTypes/>
+    <pous>
+      <pou name="F_CheckBearingHealth" pouType="function">
+        <interface>
+          <returnType>
+            <BOOL/>
+          </returnType>
+          <inputVars>
+            <variable name="ReconstructionError">
+              <type>
+                <REAL/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Reconstruction error from ML model</xhtml>
+              </documentation>
+            </variable>
+            <variable name="Threshold">
+              <type>
+                <REAL/>
+              </type>
+              <initialValue>
+                <simpleValue value="0.017603278663276593"/>
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Anomaly detection threshold</xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">FUNCTION F_CheckBearingHealth : BOOL
+VAR_INPUT
+    ReconstructionError : REAL;    // Reconstruction error from ML model
+    Threshold : REAL := 0.017603278663276593;  // Anomaly detection threshold
+END_VAR
+VAR_OUTPUT
+    Severity : REAL;                // Severity score (0-100)
+    Status : STRING;                // Bearing health status
+END_VAR
+VAR
+END_VAR
+</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <outputVars>
+            <variable name="Severity">
+              <type>
+                <REAL/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Severity score (0-100)</xhtml>
+              </documentation>
+            </variable>
+            <variable name="Status">
+              <type>
+                <string/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Bearing health status</xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">FUNCTION F_CheckBearingHealth : BOOL
+VAR_INPUT
+    ReconstructionError : REAL;    // Reconstruction error from ML model
+    Threshold : REAL := 0.017603278663276593;  // Anomaly detection threshold
+END_VAR
+VAR_OUTPUT
+    Severity : REAL;                // Severity score (0-100)
+    Status : STRING;                // Bearing health status
+END_VAR
+VAR
+END_VAR
+</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </outputVars>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* CheckBearingHealth Function *)
+(* Evaluates bearing health based on reconstruction error *)
+(* Calculate severity as percentage above threshold *)
+IF ReconstructionError &lt;= Threshold THEN
+    Severity := 0.0;
+    Status := 'HEALTHY';
+    F_CheckBearingHealth := FALSE;  (* No anomaly detected *)
+ELSE
+    (* Calculate severity on scale of 0-100 *)
+    (* Using exponential scaling for better sensitivity *)
+    Severity := MIN(100.0, (ReconstructionError / Threshold - 1.0) * 20.0);
+    (* Determine status based on severity *)
+    IF Severity &lt; 10.0 THEN
+        Status := 'MINOR_WEAR';
+    ELSIF Severity &lt; 30.0 THEN
+        Status := 'MODERATE_WEAR';
+    ELSIF Severity &lt; 60.0 THEN
+        Status := 'SEVERE_WEAR';
+    ELSE
+        Status := 'CRITICAL_FAILURE';
+    END_IF;
+    F_CheckBearingHealth := TRUE;  (* Anomaly detected *)
+END_IF;
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">FUNCTION F_CheckBearingHealth : BOOL
+VAR_INPUT
+    ReconstructionError : REAL;    // Reconstruction error from ML model
+    Threshold : REAL := 0.017603278663276593;  // Anomaly detection threshold
+END_VAR
+VAR_OUTPUT
+    Severity : REAL;                // Severity score (0-100)
+    Status : STRING;                // Bearing health status
+END_VAR
+VAR
+END_VAR
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>6755438e-08d3-4564-8d28-ca3f6752a45f</ObjectId>
+          </data>
+        </addData>
+      </pou>
+      <pou name="FB_BearingSimulator" pouType="functionBlock">
+        <interface>
+          <inputVars>
+            <variable name="SimTime">
+              <type>
+                <REAL/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Simulation time in seconds</xhtml>
+              </documentation>
+            </variable>
+            <variable name="Reset">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Reset simulation to initial state  </xhtml>
+              </documentation>
+            </variable>
+            <variable name="FailureStartTime">
+              <type>
+                <REAL/>
+              </type>
+              <initialValue>
+                <simpleValue value="300.0"/>
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Time when failure begins (seconds)</xhtml>
+              </documentation>
+            </variable>
+            <variable name="RampDuration">
+              <type>
+                <REAL/>
+              </type>
+              <initialValue>
+                <simpleValue value="60.0"/>
+              </initialValue>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Duration of ramp to failure (seconds)</xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">FUNCTION_BLOCK FB_BearingSimulator
+VAR_INPUT
+    SimTime : REAL;             // Simulation time in seconds
+    Reset : BOOL;               // Reset simulation to initial state
+    FailureStartTime : REAL := 300.0;  // Time when failure begins (seconds)
+    RampDuration : REAL := 60.0;        // Duration of ramp to failure (seconds)
+END_VAR
+VAR_OUTPUT
+    Bearing1 : REAL;            // Simulated vibration data for bearing 1
+    Bearing2 : REAL;            // Simulated vibration data for bearing 2
+    Bearing3 : REAL;            // Simulated vibration data for bearing 3
+    Bearing4 : REAL;            // Simulated vibration data for bearing 4
+    Status : STRING;            // Current simulation status
+END_VAR
+VAR
+    InternalTime : REAL;
+    RampFactor : REAL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </inputVars>
+          <outputVars>
+            <variable name="Bearing1">
+              <type>
+                <REAL/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Simulated vibration data for bearing 1</xhtml>
+              </documentation>
+            </variable>
+            <variable name="Bearing2">
+              <type>
+                <REAL/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Simulated vibration data for bearing 2</xhtml>
+              </documentation>
+            </variable>
+            <variable name="Bearing3">
+              <type>
+                <REAL/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Simulated vibration data for bearing 3</xhtml>
+              </documentation>
+            </variable>
+            <variable name="Bearing4">
+              <type>
+                <REAL/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Simulated vibration data for bearing 4</xhtml>
+              </documentation>
+            </variable>
+            <variable name="Status">
+              <type>
+                <string/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Current simulation status</xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">FUNCTION_BLOCK FB_BearingSimulator
+VAR_INPUT
+    SimTime : REAL;             // Simulation time in seconds
+    Reset : BOOL;               // Reset simulation to initial state
+    FailureStartTime : REAL := 300.0;  // Time when failure begins (seconds)
+    RampDuration : REAL := 60.0;        // Duration of ramp to failure (seconds)
+END_VAR
+VAR_OUTPUT
+    Bearing1 : REAL;            // Simulated vibration data for bearing 1
+    Bearing2 : REAL;            // Simulated vibration data for bearing 2
+    Bearing3 : REAL;            // Simulated vibration data for bearing 3
+    Bearing4 : REAL;            // Simulated vibration data for bearing 4
+    Status : STRING;            // Current simulation status
+END_VAR
+VAR
+    InternalTime : REAL;
+    RampFactor : REAL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </outputVars>
+          <localVars>
+            <variable name="InternalTime">
+              <type>
+                <REAL/>
+              </type>
+            </variable>
+            <variable name="RampFactor">
+              <type>
+                <REAL/>
+              </type>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">FUNCTION_BLOCK FB_BearingSimulator
+VAR_INPUT
+    SimTime : REAL;             // Simulation time in seconds
+    Reset : BOOL;               // Reset simulation to initial state
+    FailureStartTime : REAL := 300.0;  // Time when failure begins (seconds)
+    RampDuration : REAL := 60.0;        // Duration of ramp to failure (seconds)
+END_VAR
+VAR_OUTPUT
+    Bearing1 : REAL;            // Simulated vibration data for bearing 1
+    Bearing2 : REAL;            // Simulated vibration data for bearing 2
+    Bearing3 : REAL;            // Simulated vibration data for bearing 3
+    Bearing4 : REAL;            // Simulated vibration data for bearing 4
+    Status : STRING;            // Current simulation status
+END_VAR
+VAR
+    InternalTime : REAL;
+    RampFactor : REAL;
+END_VAR</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* BearingSimulator FUNCTION Block *)
+IF Reset THEN
+    InternalTime := 0.0;
+    Status := 'Reset - Normal Operation';
+ELSE
+    InternalTime := SimTime;
+END_IF
+(* Calculate ramp factor for anomaly simulation *)
+IF InternalTime &lt; FailureStartTime THEN
+    (* Normal operation *)
+    RampFactor := 0.0;
+    Status := 'Normal Operation';
+ELSIF InternalTime &lt; (FailureStartTime + RampDuration) THEN
+    (* Ramping to failure *)
+    RampFactor := (InternalTime - FailureStartTime) / RampDuration;
+    Status := 'Degrading';
+ELSE
+    (* Full failure mode *)
+    RampFactor := 1.0;
+    Status := 'Failure Mode';
+END_IF
+(* Generate bearing vibration values - tuned to reach MSE ~0.0724 at full ramp *)
+(* At RampFactor=1.0, these should give MSE of ~0.0724 for CRITICAL_FAILURE *)
+Bearing1 := 0.61 + 0.002 * SIN(InternalTime * 0.1) + RampFactor * 1.2;   // Ramps to ~1.8
+Bearing2 := 0.75 + 0.003 * COS(InternalTime * 0.15) + RampFactor * 0.3;  // Ramps to ~1.05
+Bearing3 := 0.78 + 0.002 * SIN(InternalTime * 0.12) + RampFactor * 0.25; // Ramps to ~1.03
+Bearing4 := 0.44 + 0.001 * COS(InternalTime * 0.08) + RampFactor * 0.4;  // Ramps to ~0.84
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">FUNCTION_BLOCK FB_BearingSimulator
+VAR_INPUT
+    SimTime : REAL;             // Simulation time in seconds
+    Reset : BOOL;               // Reset simulation to initial state
+    FailureStartTime : REAL := 300.0;  // Time when failure begins (seconds)
+    RampDuration : REAL := 60.0;        // Duration of ramp to failure (seconds)
+END_VAR
+VAR_OUTPUT
+    Bearing1 : REAL;            // Simulated vibration data for bearing 1
+    Bearing2 : REAL;            // Simulated vibration data for bearing 2
+    Bearing3 : REAL;            // Simulated vibration data for bearing 3
+    Bearing4 : REAL;            // Simulated vibration data for bearing 4
+    Status : STRING;            // Current simulation status
+END_VAR
+VAR
+    InternalTime : REAL;
+    RampFactor : REAL;
+END_VAR</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>f48d9d7c-45e2-4ff2-b43e-25fa763d02f4</ObjectId>
+          </data>
+        </addData>
+      </pou>
+      <pou name="PRG_BearingMonitorExample" pouType="program">
+        <interface>
+          <localVars>
+            <variable name="BearingSim">
+              <type>
+                <derived name="FB_BearingSimulator"/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Instance of bearing simulator</xhtml>
+              </documentation>
+            </variable>
+            <variable name="SimulationTime">
+              <type>
+                <REAL/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Simulation time counter</xhtml>
+              </documentation>
+            </variable>
+            <variable name="MLModelError">
+              <type>
+                <REAL/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Placeholder for ML model error</xhtml>
+              </documentation>
+            </variable>
+            <variable name="AnomalyDetected">
+              <type>
+                <BOOL/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Anomaly detection flag</xhtml>
+              </documentation>
+            </variable>
+            <variable name="BearingSeverity">
+              <type>
+                <REAL/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Severity score from check function</xhtml>
+              </documentation>
+            </variable>
+            <variable name="BearingStatus">
+              <type>
+                <string/>
+              </type>
+              <documentation>
+                <xhtml xmlns="http://www.w3.org/1999/xhtml"> Status from check function</xhtml>
+              </documentation>
+            </variable>
+            <addData>
+              <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+                <InterfaceAsPlainText>
+                  <xhtml xmlns="http://www.w3.org/1999/xhtml">PROGRAM PRG_BearingMonitorExample
+VAR
+    BearingSim : FB_BearingSimulator;  // Instance of bearing simulator
+    SimulationTime : REAL;              // Simulation time counter
+    MLModelError : REAL;                // Placeholder for ML model error
+    AnomalyDetected : BOOL;             // Anomaly detection flag
+    BearingSeverity : REAL;             // Severity score from check function
+    BearingStatus : STRING;             // Status from check function
+    ML_Model_Inputs AT %Q* : ARRAY[1..4] OF REAL; // Connect to TcCom
+	ML_Model_Outputs AT %I* : ARRAY[1..4] OF REAL; // Connect to TcCom
+END_VAR
+</xhtml>
+                </InterfaceAsPlainText>
+              </data>
+            </addData>
+          </localVars>
+        </interface>
+        <body>
+          <ST>
+            <xhtml xmlns="http://www.w3.org/1999/xhtml">(* Example program showing usage of bearing simulator and health check *)
+(* Update simulation time*)
+SimulationTime := SimulationTime + 0.010;  (* 10ms scan time *)
+(* Call bearing simulator *)
+BearingSim(
+    SimTime := SimulationTime,
+    Reset := FALSE,
+    FailureStartTime := 60.0 * 2.0,  (* Start failure at 2 minutes *)
+    RampDuration := 60.0         (* Ramp over 1 minute *)
+);
+(* IMPORTANT!!! *)
+// The simulator is using already normalized data!
+// For real world application you would need to implement a MinMaxScaler or other means of normalization
+(* For Simulation
+  - Bearing1: Starts at ~0.61, ramps up to ~1.8
+  - Bearing2: Starts at ~0.75, ramps up to ~1.05
+  - Bearing3: Starts at ~0.78, ramps up to ~1.03
+  - Bearing4: Starts at ~0.44, ramps up to ~0.84
+*)
+// Input to the ML model for inference
+ML_Model_Inputs[1] := BearingSim.Bearing1;
+ML_Model_Inputs[2] := BearingSim.Bearing2;
+ML_Model_Inputs[3] := BearingSim.Bearing3;
+ML_Model_Inputs[4] := BearingSim.Bearing4;
+// Compute the MSE (Mean Squared Error)
+MLModelError := ((ML_Model_Inputs[1] - ML_Model_Outputs[1]) * (ML_Model_Inputs[1] - ML_Model_Outputs[1]) +
+                 (ML_Model_Inputs[2] - ML_Model_Outputs[2]) * (ML_Model_Inputs[2] - ML_Model_Outputs[2]) +
+                 (ML_Model_Inputs[3] - ML_Model_Outputs[3]) * (ML_Model_Inputs[3] - ML_Model_Outputs[3]) +
+                 (ML_Model_Inputs[4] - ML_Model_Outputs[4]) * (ML_Model_Inputs[4] - ML_Model_Outputs[4])) / 4;
+(* Check bearing health *)
+AnomalyDetected := F_CheckBearingHealth(
+    ReconstructionError := MLModelError,
+    Threshold := 0.017603278663276593,
+    Severity =&gt; BearingSeverity,
+    Status =&gt; BearingStatus
+);
+(* Take action based on anomaly detection *)
+IF AnomalyDetected THEN
+    (* Log alarm, reduce speed, schedule maintenance, etc. *)
+    ;  (* Actions would go here *)
+END_IF;
+</xhtml>
+          </ST>
+        </body>
+        <addData>
+          <data name="http://www.3s-software.com/plcopenxml/interfaceasplaintext" handleUnknown="implementation">
+            <InterfaceAsPlainText>
+              <xhtml xmlns="http://www.w3.org/1999/xhtml">PROGRAM PRG_BearingMonitorExample
+VAR
+    BearingSim : FB_BearingSimulator;  // Instance of bearing simulator
+    SimulationTime : REAL;              // Simulation time counter
+    MLModelError : REAL;                // Placeholder for ML model error
+    AnomalyDetected : BOOL;             // Anomaly detection flag
+    BearingSeverity : REAL;             // Severity score from check function
+    BearingStatus : STRING;             // Status from check function
+    ML_Model_Inputs AT %Q* : ARRAY[1..4] OF REAL; // Connect to TcCom
+	ML_Model_Outputs AT %I* : ARRAY[1..4] OF REAL; // Connect to TcCom
+END_VAR
+</xhtml>
+            </InterfaceAsPlainText>
+          </data>
+          <data name="http://www.3s-software.com/plcopenxml/objectid" handleUnknown="discard">
+            <ObjectId>de8ce74b-88d8-44f7-83a2-c3d30a3b410e</ObjectId>
+          </data>
+        </addData>
+      </pou>
+    </pous>
+  </types>
+  <instances>
+    <configurations/>
+  </instances>
+  <addData>
+    <data name="http://www.3s-software.com/plcopenxml/projectstructure" handleUnknown="discard">
+      <ProjectStructure>
+        <Object Name="F_CheckBearingHealth" ObjectId="6755438e-08d3-4564-8d28-ca3f6752a45f"/>
+        <Object Name="FB_BearingSimulator" ObjectId="f48d9d7c-45e2-4ff2-b43e-25fa763d02f4"/>
+        <Object Name="PRG_BearingMonitorExample" ObjectId="de8ce74b-88d8-44f7-83a2-c3d30a3b410e"/>
+      </ProjectStructure>
+    </data>
+  </addData>
+</project>

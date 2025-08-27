@@ -1,0 +1,31 @@
+{
+  "model_file": "models/autoencoder.onnx",
+  "input_name": "bearing_sensor_features",
+  "output_name": "reconstructed_bearing_sensor_features",
+  "input_shape": [
+    1,
+    4
+  ],
+  "threshold": 0.017603278663276593,
+  "feature_columns": [
+    "Bearing 1",
+    "Bearing 2",
+    "Bearing 3",
+    "Bearing 4"
+  ],
+  "preprocessing": {
+    "scaler_type": "MinMaxScaler",
+    "scaler_min": [
+      -13.605982308074188,
+      -18.861021089893825,
+      -9.84369713825939,
+      -15.189757263063155
+    ],
+    "scaler_scale": [
+      231.07821455973263,
+      255.27247345066593,
+      129.75082519750893,
+      354.5829149208774
+    ]
+  }
+}
